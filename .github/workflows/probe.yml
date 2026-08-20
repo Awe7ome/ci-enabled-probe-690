@@ -1,0 +1,22 @@
+name: probe
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  detect-changes:
+    if: vars.CI_ENABLED != 'false' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "detect-changes RAN (event=${{ github.event_name }} CI_ENABLED=${{ vars.CI_ENABLED }})"
+  downstream:
+    needs: detect-changes
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "downstream RAN"
+  update-project-on-failure:
+    if: failure() && (vars.CI_ENABLED != 'false' || github.event_name == 'workflow_dispatch')
+    needs: [downstream]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "update-project-on-failure RAN"
